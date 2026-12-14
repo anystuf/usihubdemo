@@ -1,5 +1,6 @@
 import http from "node:http";
 import { handleV13Request } from "./v13Brain.js";
+import { handleV13Chat } from "./v13Chat.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -41,6 +42,15 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "GET" && req.url === "/health") {
       sendJson(res, 200, { ok: true, service: "usi-hub-ai", geminiConfigured: Boolean(process.env.GEMINI_API_KEY) });
+      return;
+    }
+
+    if (req.url === "/api/v13-chat") {
+      const generate = process.env.GEMINI_API_KEY ? async (prompt, context, conversation) => {
+        const { text, model } = await callGemini(prompt, context, conversation, process.env.GEMINI_API_KEY);
+        return { ...parseStructuredResponse(text), modelUsed: model };
+      } : null;
+      await handleV13Chat(req, res, generate);
       return;
     }
 
@@ -318,7 +328,7 @@ function extractJson(text) {
 
 function serveStatic(req, res) {
   const urlPath = decodeURIComponent(new URL(req.url, `http://localhost:${PORT}`).pathname);
-  const requestedPath = ["/growth-workspace-v04", "/growth-workspace-v04/"].includes(urlPath) ? "/growth-workspace-v04/index.html" : urlPath === "/" ? "/index.html" : urlPath;
+  const requestedPath = ["/growth-workspace-v041", "/growth-workspace-v041/"].includes(urlPath) ? "/growth-workspace-v041/index.html" : ["/growth-workspace-v04", "/growth-workspace-v04/"].includes(urlPath) ? "/growth-workspace-v04/index.html" : urlPath === "/" ? "/index.html" : urlPath;
   const filePath = path.resolve(PUBLIC_DIR, `.${requestedPath}`);
 
   if (!filePath.startsWith(PUBLIC_DIR)) {
