@@ -1,8 +1,17 @@
 import { callFunction } from "./firebaseService.js";
+import { askV13, readSnapshot } from "./v13Evidence.js";
+import { getCurrentRole } from "./roleService.js";
 import { generateBrainResponse } from "./brainService.js";
 import { getDemoData } from "./dataService.js";
 
 export async function askUsiBrain(prompt, conversation = []) {
+  if (/^\s*V1-3\s*:/i.test(prompt)) {
+    const snapshot = readSnapshot();
+    const role = getCurrentRole();
+    const permitted = snapshot && ((role === "sga" && ["sga","sga2"].includes(snapshot.role)) || (role === "leader" && snapshot.role === "manager"));
+    if (!permitted) return normalizeBrainResponse({answer:"Open V1-3 v0.4 in this tab and select the matching simulated role before asking V1-3 questions. No records were accessed.", evidence:[],sources:[],confidence:"No matching scope",missingData:["Matching fictional snapshot"],nextActions:[],proposedUpdate:null}, "V1-3 scope guard");
+    return normalizeBrainResponse(await askV13(prompt.replace(/^\s*V1-3\s*:/i,"").trim(),snapshot), "USI Intelligence · V1-3 read-only evidence");
+  }
   const context = buildDemoContext();
   const demoFirst = shouldUseDemoEvidenceEngine(prompt, context);
 
