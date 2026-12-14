@@ -328,7 +328,7 @@ function extractJson(text) {
 
 function serveStatic(req, res) {
   const urlPath = decodeURIComponent(new URL(req.url, `http://localhost:${PORT}`).pathname);
-  const requestedPath = ["/growth-workspace-v041", "/growth-workspace-v041/"].includes(urlPath) ? "/growth-workspace-v041/index.html" : ["/growth-workspace-v04", "/growth-workspace-v04/"].includes(urlPath) ? "/growth-workspace-v04/index.html" : urlPath === "/" ? "/index.html" : urlPath;
+  const requestedPath = ["/growth-workspace-v042", "/growth-workspace-v042/"].includes(urlPath) ? "/growth-workspace-v042/index.html" : ["/growth-workspace-v041", "/growth-workspace-v041/"].includes(urlPath) ? "/growth-workspace-v041/index.html" : ["/growth-workspace-v04", "/growth-workspace-v04/"].includes(urlPath) ? "/growth-workspace-v04/index.html" : urlPath === "/" ? "/index.html" : urlPath;
   const filePath = path.resolve(PUBLIC_DIR, `.${requestedPath}`);
 
   if (!filePath.startsWith(PUBLIC_DIR)) {
