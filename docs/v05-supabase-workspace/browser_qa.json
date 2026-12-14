@@ -1,0 +1,23 @@
+{
+  "mode": "Chromium set_content with mock Auth/REST fetch and storage shim; external navigation blocked, actual PostgreSQL tested separately; CSP and actual CORS not exercised",
+  "passed": [
+    "01 unauthenticated load exposes no data or API calls",
+    "02 login failure remains locked",
+    "03 assigned directory, data escaped against HTML injection",
+    "04 SGA authorized controls and numeric zero displayed",
+    "05 atomic RPC request includes linked data and reloads history",
+    "06 retry uses unchanged idempotency key after view change",
+    "07 authorized objective creation and refetch",
+    "08 authorized follow-up update",
+    "09 zero-row update not treated as success",
+    "10 re-login reads persisted mock API data; no token storage",
+    "11 sign out clears private DOM",
+    "12 manager controls absent",
+    "13 no-grant account sees no records",
+    "14 expired/401 session cleared",
+    "15 mobile 390px no page overflow",
+    "16 no JavaScript page errors"
+  ],
+  "count": 16,
+  "errors": []
+}

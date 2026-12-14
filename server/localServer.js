@@ -328,6 +328,33 @@ function extractJson(text) {
 
 function serveStatic(req, res) {
   const urlPath = decodeURIComponent(new URL(req.url, `http://localhost:${PORT}`).pathname);
+  // Isolated v0.5 authenticated sandbox. Existing routes and Firebase remain unchanged.
+  if (urlPath === "/growth-workspace-v05") {
+    res.writeHead(302, { Location: "/growth-workspace-v05/", "Cache-Control": "no-store" });
+    res.end();
+    return;
+  }
+  if (urlPath.startsWith("/growth-workspace-v05/")) {
+    const assets = new Map([
+      ["/growth-workspace-v05/", "index.html"],
+      ["/growth-workspace-v05/index.html", "index.html"],
+      ["/growth-workspace-v05/app.js", "app.js"],
+      ["/growth-workspace-v05/styles.css", "styles.css"]
+    ]);
+    const asset = assets.get(urlPath);
+    if (!["GET", "HEAD"].includes(req.method)) { sendText(res, 405, "Method not allowed"); return; }
+    if (!asset) { sendText(res, 404, "Not found"); return; }
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://ineadvwryvxhkthddelv.supabase.co; img-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'");
+    const assetPath = path.join(PUBLIC_DIR, "growth-workspace-v05", asset);
+    fs.readFile(assetPath, (error, data) => {
+      if (error) { sendText(res, 404, "Not found"); return; }
+      sendBuffer(res, 200, data, mimeTypes[path.extname(assetPath)] || "application/octet-stream");
+    });
+    return;
+  }
   const requestedPath = ["/growth-workspace-v042", "/growth-workspace-v042/"].includes(urlPath) ? "/growth-workspace-v042/index.html" : ["/growth-workspace-v041", "/growth-workspace-v041/"].includes(urlPath) ? "/growth-workspace-v041/index.html" : ["/growth-workspace-v04", "/growth-workspace-v04/"].includes(urlPath) ? "/growth-workspace-v04/index.html" : urlPath === "/" ? "/index.html" : urlPath;
   const filePath = path.resolve(PUBLIC_DIR, `.${requestedPath}`);
 
